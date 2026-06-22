@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Definitivo de Dorameiro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fdf2f8; }
+        .correct { background-color: #d1fae5 !important; border-color: #059669 !important; color: #065f46; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; color: #991b1b; }
+    </style>
+</head>
+<body class="min-h-screen p-4 flex items-center justify-center">
+
+    <div id="quiz-container" class="max-w-2xl w-full bg-white rounded-3xl shadow-xl p-8 border border-pink-100">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-xl font-bold text-pink-600">Desafio de Dorameiro</h1>
+            <span id="progress" class="text-sm text-pink-400 font-medium">Pergunta 1 de 30</span>
+        </div>
+        
+        <div id="question-area">
+            <p id="question-text" class="text-lg text-gray-800 mb-6 font-semibold"></p>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div id="feedback-area" class="hidden mt-6 p-4 rounded-xl border border-gray-100 bg-gray-50">
+            <p id="rationale-text" class="text-sm text-gray-700"></p>
+            <button id="next-btn" class="mt-4 w-full bg-pink-500 text-white py-3 rounded-xl font-semibold hover:bg-pink-600 transition">Próxima Pergunta</button>
+        </div>
+
+        <div id="result-area" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-pink-600 mb-4">Quiz Finalizado!</h2>
+            <p id="final-score" class="text-xl text-gray-700 my-4"></p>
+            <button onclick="location.reload()" class="bg-pink-500 text-white px-8 py-3 rounded-xl font-semibold hover:bg-pink-600 transition">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Em um dorama, um personagem que é herdeiro de um império empresarial, muitas vezes arrogante mas solitário, representa qual tropos clássico?",
+                options: [
+                    { text: "Chaebol", isCorrect: true, rationale: "O Chaebol é o herdeiro rico e muitas vezes arrogante." },
+                    { text: "Idol", isCorrect: false },
+                    { text: "Makjang", isCorrect: false },
+                    { text: "Sagueuk", isCorrect: false }
+                ]
+            },
+            {
+                question: "Um personagem age de forma infantilmente fofa para conquistar alguém. Que termo descreve esse comportamento?",
+                options: [
+                    { text: "Aegyo", isCorrect: true, rationale: "Aegyo é o termo para esse comportamento fofo e infantil." },
+                    { text: "Skinship", isCorrect: false },
+                    { text: "Bromance", isCorrect: false },
+                    { text: "Hallyu", isCorrect: false }
+                ]
+            },
+            {
+                question: "Como podemos definir o conceito de 'Second Lead Syndrome'?",
+                options: [
+                    { text: "Quando o espectador prefere o interesse amoroso que não ficará com a protagonista.", isCorrect: true, rationale: "É a clássica dor de cotovelo pelo 'segundo príncipe'." },
+                    { text: "Quando o protagonista troca de personalidade.", isCorrect: false },
+                    { text: "Quando o dorama tem apenas 2 episódios.", isCorrect: false },
+                    { text: "Quando há dois protagonistas vilões.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O tropo do 'Truck of Doom' (Caminhão do Destino) é usado para:",
+                options: [
+                    { text: "Causar um acidente súbito que altera a narrativa.", isCorrect: true, rationale: "É uma forma clássica de causar amnésia ou viradas na trama." },
+                    { text: "Entregar mercadorias.", isCorrect: false },
+                    { text: "Levar os personagens ao aeroporto.", isCorrect: false },
+                    { text: "Transportar o elenco principal.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que caracteriza um drama do tipo 'Makjang'?",
+                options: [
+                    { text: "Enredos dramáticos com reviravoltas absurdas.", isCorrect: true, rationale: "Makjang é famoso pelo exagero dramático." },
+                    { text: "Uma história de amor simples e calma.", isCorrect: false },
+                    { text: "Um documentário sobre culinária.", isCorrect: false },
+                    { text: "Uma série de comédia leve.", isCorrect: false }
+                ]
+            },
+            {
+                question: "No contexto coreano, como um homem deve se referir a uma mulher mais velha, indicando proximidade ou respeito?",
+                options: [
+                    { text: "Noona", isCorrect: true, rationale: "Noona é usado por homens para se referir a irmãs ou mulheres mais velhas." },
+                    { text: "Oppa", isCorrect: false },
+                    { text: "Hyung", isCorrect: false },
+                    { text: "Unnie", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual a função do tropo 'Contract Marriage'?",
+                options: [
+                    { text: "Criar uma situação onde o casal precisa conviver para desenvolver sentimentos.", isCorrect: true, rationale: "É um dos gatilhos mais comuns para o romance." },
+                    { text: "Fazer negócios empresariais.", isCorrect: false },
+                    { text: "Acabar com o dorama rapidamente.", isCorrect: false },
+                    { text: "Separar o casal principal.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que define um drama do tipo 'Sagueuk'?",
+                options: [
+                    { text: "É um drama histórico ambientado na Coreia antiga.", isCorrect: true, rationale: "Sagueuk refere-se a produções de época." },
+                    { text: "É um thriller policial moderno.", isCorrect: false },
+                    { text: "É uma comédia romântica colegial.", isCorrect: false },
+                    { text: "É um drama de ficção científica.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que é 'Skinship' dentro da cultura de relacionamentos?",
+                options: [
+                    { text: "Qualquer forma de contato físico.", isCorrect: true, rationale: "Skinship descreve o contato físico, não necessariamente sexual." },
+                    { text: "Um tipo de comida coreana.", isCorrect: false },
+                    { text: "Um estilo de maquiagem.", isCorrect: false },
+                    { text: "Um tipo de dorama de terror.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que descreve melhor o impacto do 'Hallyu'?",
+                options: [
+                    { text: "A crescente popularidade global da cultura sul-coreana.", isCorrect: true, rationale: "Hallyu é a 'onda coreana'." },
+                    { text: "Um novo aparelho eletrônico.", isCorrect: false },
+                    { text: "Um tipo de dança clássica.", isCorrect: false },
+                    { text: "O nome de uma emissora de TV.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que significa 'PPL' (Product Placement)?",
+                options: [
+                    { text: "Inserção de marcas para financiar produções.", isCorrect: true, rationale: "Muito comum ver marcas de café e carros nos doramas." },
+                    { text: "Um tipo de contrato de atores.", isCorrect: false },
+                    { text: "Um estilo de edição de vídeo.", isCorrect: false },
+                    { text: "Um nome de fã-clube.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Por que adaptações de Webtoons são tão comuns?",
+                options: [
+                    { text: "O público já conhece a história, reduzindo o risco.", isCorrect: true, rationale: "Webtoons têm bases de fãs fiéis e histórias testadas." },
+                    { text: "São mais baratos de filmar.", isCorrect: false },
+                    { text: "Os roteiristas não sabem escrever originais.", isCorrect: false },
+                    { text: "Por causa das leis de direitos autorais.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que caracteriza o gênero 'Bromance'?",
+                options: [
+                    { text: "Uma amizade masculina profunda e intensa.", isCorrect: true, rationale: "Bromance foca na conexão entre homens." },
+                    { text: "Um triângulo amoroso entre irmãs.", isCorrect: false },
+                    { text: "Um romance entre chefes.", isCorrect: false },
+                    { text: "A briga entre rivais.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual a função do 'Flashback' no clímax?",
+                options: [
+                    { text: "Justificar a intensidade dos sentimentos através da história.", isCorrect: true, rationale: "Ajuda o espectador a se conectar com a emoção do momento." },
+                    { text: "Encher tempo de episódio.", isCorrect: false },
+                    { text: "Confundir o público.", isCorrect: false },
+                    { text: "Mostrar os bastidores.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que significa 'Sajangnim'?",
+                options: [
+                    { text: "Presidente de empresa ou chefe.", isCorrect: true, rationale: "Termo de respeito usado para superiores." },
+                    { text: "Um tipo de apelido romântico.", isCorrect: false },
+                    { text: "Um servidor público.", isCorrect: false },
+                    { text: "Um parente distante.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual o significado da 'Piggyback Ride' (carregar nas costas)?",
+                options: [
+                    { text: "Simboliza cuidado após um momento de fraqueza.", isCorrect: true, rationale: "É um momento de vulnerabilidade e carinho." },
+                    { text: "É uma forma de transporte rápido.", isCorrect: false },
+                    { text: "É uma brincadeira de escola.", isCorrect: false },
+                    { text: "Significa que a pessoa está brava.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Por que 16 episódios se tornou a 'regra de ouro'?",
+                options: [
+                    { text: "É o equilíbrio entre trama e qualidade de produção.", isCorrect: true, rationale: "Permite uma história fechada e impactante." },
+                    { text: "Porque é o contrato padrão dos atores.", isCorrect: false },
+                    { text: "Porque a TV coreana não permite mais que isso.", isCorrect: false },
+                    { text: "Porque os roteiristas se cansam.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que a expressão 'Dae-bak' comunica?",
+                options: [
+                    { text: "Algo incrível ou grande sucesso.", isCorrect: true, rationale: "Uma exclamação muito comum." },
+                    { text: "Algo triste.", isCorrect: false },
+                    { text: "Uma comida apimentada.", isCorrect: false },
+                    { text: "Um nome de empresa.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual a origem da expressão 'Fighting!' (Hwaiting!)?",
+                options: [
+                    { text: "Versão coreana da palavra inglesa 'fighting'.", isCorrect: true, rationale: "Usado como grito de encorajamento." },
+                    { text: "Um termo de artes marciais.", isCorrect: false },
+                    { text: "Um nome de time de futebol.", isCorrect: false },
+                    { text: "Uma gíria de internet.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual a nuance do termo 'Oppa' além de irmão mais velho?",
+                options: [
+                    { text: "Afeto romântico ou proximidade especial.", isCorrect: true, rationale: "Muito usado entre casais ou amigos íntimos." },
+                    { text: "Respeito profissional.", isCorrect: false },
+                    { text: "Um insulto leve.", isCorrect: false },
+                    { text: "Uma forma de se dirigir a desconhecidos.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Por que dramas médicos são populares na Coreia?",
+                options: [
+                    { text: "Combinam dilemas éticos e urgência dramática.", isCorrect: true, rationale: "A intensidade emocional é alta nesse ambiente." },
+                    { text: "Porque o público gosta de hospitais.", isCorrect: false },
+                    { text: "Porque são baratos de produzir.", isCorrect: false },
+                    { text: "Porque há muitos atores médicos.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual o desafio para 'Idols' que tentam atuar?",
+                options: [
+                    { text: "Preconceito do público quanto à sua habilidade dramática.", isCorrect: true, rationale: "Muitas vezes são vistos como 'apenas cantores'." },
+                    { text: "Eles não têm tempo para treinar.", isCorrect: false },
+                    { text: "Eles não podem ser famosos.", isCorrect: false },
+                    { text: "O salário é muito baixo.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que define um drama 'Sageuk' além de ser histórico?",
+                options: [
+                    { text: "Linguagem arcaica, trajes tradicionais (Hanbok) e etiqueta.", isCorrect: true, rationale: "São produções muito ricas culturalmente." },
+                    { text: "O uso de computadores.", isCorrect: false },
+                    { text: "O foco em esportes.", isCorrect: false },
+                    { text: "A ambientação urbana.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Qual o papel das 'Cameos' em doramas?",
+                options: [
+                    { text: "Surpreender fãs e conectar universos.", isCorrect: true, rationale: "É muito comum ver atores convidados em séries amigos." },
+                    { text: "Substituir atores principais.", isCorrect: false },
+                    { text: "Aumentar o número de episódios.", isCorrect: false },
+                    { text: "Reduzir o orçamento.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Como o 'Web Drama' difere do dorama tradicional?",
+                options: [
+                    { text: "São voltados para consumo rápido em dispositivos móveis.", isCorrect: true, rationale: "Episódios curtos para ver no metrô, etc." },
+                    { text: "Têm mais cenas de ação.", isCorrect: false },
+                    { text: "São mais caros.", isCorrect: false },
+                    { text: "São exibidos apenas no cinema.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Narrativas de vingança frequentemente lidam com:",
+                options: [
+                    { text: "Hierarquia social e corrupção institucional.", isCorrect: true, rationale: "O tema da justiça contra o poder é forte." },
+                    { text: "A vida acadêmica.", isCorrect: false },
+                    { text: "Romances colegiais.", isCorrect: false },
+                    { text: "Viagens espaciais.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O tropo do 'Aeroporto' serve para quê?",
+                options: [
+                    { text: "Simbolizar uma decisão de vida (partir ou ficar).", isCorrect: true, rationale: "É o lugar onde grandes decisões românticas acontecem." },
+                    { text: "Mostrar aviões modernos.", isCorrect: false },
+                    { text: "Encerrar o dorama com uma festa.", isCorrect: false },
+                    { text: "Introduzir um novo personagem.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que significa 'Chaebol' no contexto de poder?",
+                options: [
+                    { text: "Conglomerado empresarial familiar de vasto poder.", isCorrect: true, rationale: "Eles controlam grande parte da economia coreana." },
+                    { text: "Um oficial do governo.", isCorrect: false },
+                    { text: "Um mestre de artes marciais.", isCorrect: false },
+                    { text: "Um tipo de autoridade religiosa.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Por que a 'Confissão' é demorada e cheia de tensão?",
+                options: [
+                    { text: "Maximizar o impacto emocional e a catarse.", isCorrect: true, rationale: "O drama coreano é mestre em construir antecipação." },
+                    { text: "Porque o ator esquece a fala.", isCorrect: false },
+                    { text: "Para economizar cenário.", isCorrect: false },
+                    { text: "Porque a lei coreana exige.", isCorrect: false }
+                ]
+            },
+            {
+                question: "O que torna o 'Subway' um ícone nos doramas?",
+                options: [
+                    { text: "É um dos exemplos mais famosos de Product Placement.", isCorrect: true, rationale: "Quase todo dorama famoso tem uma cena lá." },
+                    { text: "Porque a comida é tradicional coreana.", isCorrect: false },
+                    { text: "Porque é patrocinador oficial da TV coreana.", isCorrect: false },
+                    { text: "Porque é onde os atores vivem.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('progress').innerText = `Pergunta ${currentQuestion + 1} de ${quizData.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 border border-gray-200 rounded-xl hover:bg-pink-50 transition text-left text-gray-700 font-medium";
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(btn, opt);
+                container.appendChild(btn);
+            });
+            document.getElementById('feedback-area').classList.add('hidden');
+        }
+
+        function selectOption(btn, option) {
+            const btns = document.querySelectorAll('#options-container button');
+            btns.forEach(b => b.disabled = true);
+            
+            if (option.isCorrect) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                // Revela a correta
+                btns.forEach(b => {
+                    const originalOpt = quizData[currentQuestion].options.find(o => o.text === b.innerText);
+                    if (originalOpt.isCorrect) b.classList.add('correct');
+                });
+            }
+            
+            document.getElementById('rationale-text').innerText = option.rationale || "Continue aprendendo!";
+            document.getElementById('feedback-area').classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('question-area').classList.add('hidden');
+                document.getElementById('feedback-area').classList.add('hidden');
+                document.getElementById('result-area').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `Você acertou ${score} de ${quizData.length} perguntas!`;
+            }
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
